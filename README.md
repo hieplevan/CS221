@@ -1,4 +1,4 @@
-# FactKG: Hướng Dẫn Tái Lập Thực Nghiệm Kiểm Chứng Thông Tin trên Knowledge Graph
+# FactKG: Hướng Dẫn Thực Nghiệm factKG: Fact Verification via Reasoning on Knowledge Graphs
 
 Tài liệu này hướng dẫn **từng bước một** để cài đặt môi trường, chuẩn bị dữ liệu và chạy lại toàn bộ các thực nghiệm kiểm chứng câu nhận định (*Fact Verification*) trên bộ dữ liệu **FactKG** (DBpedia 2015), bao gồm hai nhánh chính:
 1. **`Claim_Only/`**: Đánh giá thuần văn bản (`BlueBERT`, `BERT`, `Flan-T5`, `DeBERTa-v3-base`).
