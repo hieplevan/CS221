@@ -1,0 +1,10 @@
+**/data/
+**/__pycache__
+**/cache/
+**/.DS_Store
+results/
+models/
+notes.txt
+glocal_settings.py
+Makefile
+*.pdf
