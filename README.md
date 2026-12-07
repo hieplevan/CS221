@@ -88,7 +88,11 @@ Nếu chạy trên server nội bộ không kết nối mạng:
 
 ## 3. Bước 2 — Chuẩn bị bộ dữ liệu FactKG & DBpedia 2015
 
-Tải các file sau từ bộ dữ liệu chính thức của FactKG:
+Tải bộ dữ liệu chính thức của **FactKG & DBpedia 2015** tại Google Drive của tác giả:
+- **Link tải dữ liệu chính thức (Google Drive):** [FactKG Dataset & DBpedia 2015](https://drive.google.com/drive/folders/1q0_MqBeGAp5_cBJCBf_1alYaYm14OeTk?usp=share_link)
+- **Repository gốc của FactKG:** [https://github.com/jiho283/FactKG](https://github.com/jiho283/FactKG)
+
+Các file cần có sau khi tải:
 1. **Dữ liệu claim:**
    - `factkg_train.pickle` (~86k claims)
    - `factkg_dev.pickle` (~13k claims)
