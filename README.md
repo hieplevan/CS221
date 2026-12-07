@@ -43,10 +43,13 @@ CS221/
 
 ## 2. Bước 1 — Chuẩn bị môi trường & cài đặt thư viện
 
-### 2.1. Tạo môi trường Python
-Khuyên dùng **Python 3.10+** và GPU có ít nhất **16–24 GB VRAM** (ví dụ RTX 3090, RTX 4090, RTX 6000 hoặc Kaggle T4x2):
+### 2.1. Clone repository & tạo môi trường Python
+Khuyên dùng **Python 3.10+** và GPU có ít nhất **16–24 GB VRAM** (ví dụ RTX 3090, RTX 4090, RTX 6000):
 
 ```bash
+git clone https://github.com/hieplevan/CS221.git
+cd CS221
+
 python -m venv .venv
 # Windows PowerShell:
 .venv\Scripts\Activate.ps1
@@ -244,14 +247,16 @@ python baseline.py \
   --data_path ../../data/factkg \
   --kg_path ../../data/dbpedia_2015_undirected_light.pickle \
   --model_cls cat \
-  --epoch 10
+  --mode train \
+  --epoch 3
 
 # 2. Chạy MHGCI (GEAR):
 python baseline.py \
   --data_path ../../data/factkg \
   --kg_path ../../data/dbpedia_2015_undirected_light.pickle \
   --model_cls gear \
-  --epoch 10
+  --mode train \
+  --epoch 3
 ```
 
 ---
