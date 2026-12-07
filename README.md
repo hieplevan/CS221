@@ -31,6 +31,7 @@ CS221/
 │   │
 │   └── Fact_or_Fiction/                     # Single-Step Subgraph Retrieval + BERT
 │       ├── constants.py                     # Cấu hình đường dẫn data/models/results
+│       ├── glocal_settings.py               # Cấu hình chạy full / small dataset
 │       ├── retrieve_subgraphs.py            # Trích xuất đồ thị con (Single-Step)
 │       ├── run_stuff.py                     # Script train & evaluate chính
 │       ├── train.py / evaluate.py / models.py / datasets.py / kg.py / utils.py
@@ -62,7 +63,7 @@ python -m venv .venv
 1. **Môi trường 1 (`env_factkg` — dùng cho `Claim_Only`, `FactKG`, `MHGCI`):**
    ```bash
    pip install --upgrade pip
-   pip install torch transformers==4.29.2 pytorch-lightning==1.8.6 sentencepiece protobuf pandas==2.0.2 scikit-learn numpy tqdm wandb termcolor opt_einsum pyyaml
+   pip install torch transformers==4.29.2 datasets pytorch-lightning==1.8.6 sentencepiece protobuf pandas==2.0.2 scikit-learn numpy tqdm wandb termcolor opt_einsum pyyaml
    ```
    *(Lưu ý: `pytorch-lightning==1.8.6` là bắt buộc cho `relation_predict/main.py`, còn `sentencepiece` và `protobuf` bắt buộc cho `DeBERTa-v3-base` và `Flan-T5`.)*
 
@@ -174,14 +175,14 @@ cd With_Evidence/FactKG
 ```
 
 #### Bước A: Tiền xử lý & huấn luyện 2 bộ Retriever tách rời
-1. **Tiền xử lý dữ liệu Retriever** (tạo `total_data.pkl`, `train.json`, `dev.json`, `test.json`):
+1. **Tiền xử lý dữ liệu Retriever** (tạo `total_data.pkl`, `train.json`, `dev.json`, `test.json` vào `with_evidence/retrieve/model/`):
    ```bash
    cd with_evidence/retrieve/data
-   python data_preprocess.py
+   python data_preprocess.py \
+     --data_directory_path ../../../../data_factkg \
+     --output_directory_path ../model
    ```
-2. Kiểm tra và chỉnh đường dẫn dữ liệu trong các file YAML tại `with_evidence/retrieve/model/config/`:
-   - `relation_predict_top3.yaml`
-   - `hop_predict.yaml`
+2. Đặt `relations_for_final.pickle` vào `with_evidence/retrieve/model/relation_predict/` (hoặc chỉnh đường dẫn `relation_path` / `data_path` trong `with_evidence/retrieve/model/config/relation_predict_top3.yaml` và `hop_predict.yaml`).
 3. **Train & Eval Relation Predictor (dự đoán top-3 quan hệ):**
    ```bash
    cd ../model/relation_predict
@@ -330,7 +331,7 @@ python run_stuff.py fact_or_fiction_bert \
 
 ---
 
-### 6.3. So sánh với bài báo gốc FactKG (Paper vs. Thực nghiệm tái lập)
+### 6.3. So sánh kết quả Paper gốc và Thực nghiệm tái lập (Paper vs. Reproduce)
 
 #### Bảng A — So sánh trên `factkg_test` (`Claim-Only` & `With Evidence`)
 
