@@ -314,9 +314,42 @@ class SentenceClassifier(nn.Module):
         
         return loss, logit
 
+class GEARClassifier(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.config = AutoConfig.from_pretrained(PT_CLS)
+        H = self.config.hidden_size
+        if args.scratch:
+            print("Random init models")
+            self.encoder = BertModel(self.config)
+        else:
+            self.encoder = AutoModel.from_pretrained(PT_CLS)
+        self.gat_attn = nn.MultiheadAttention(H, num_heads=4, dropout=0.1, batch_first=True)
+        self.norm1 = nn.LayerNorm(H)
+        self.ffn = nn.Sequential(nn.Linear(H, H * 2), nn.GELU(), nn.Dropout(0.1), nn.Linear(H * 2, H))
+        self.norm2 = nn.LayerNorm(H)
+        self.claim_attn = nn.Linear(H * 2, 1)
+        self.shallow_classifier = nn.Sequential(nn.Linear(H * 2, H), nn.ReLU(), nn.Dropout(0.1), nn.Linear(H, 2))
+        self.loss_fct = nn.CrossEntropyLoss()
+
+    def forward(self, inputs):
+        c_vec = self.encoder(**inputs["claim"], return_dict=False)[0][:, 0]
+        e_vec = self.encoder(**inputs["evidence"], return_dict=False)[0][:, 0]
+        nodes = torch.stack([c_vec, e_vec], dim=1)
+        attn_out, _ = self.gat_attn(nodes, nodes, nodes)
+        h = self.norm1(nodes + attn_out)
+        g_nodes = self.norm2(h + self.ffn(h))
+        c_exp = c_vec.unsqueeze(1).expand_as(g_nodes)
+        alpha = torch.softmax(self.claim_attn(torch.cat([g_nodes, c_exp], dim=-1)).squeeze(-1), dim=-1).unsqueeze(-1)
+        agg_evi = torch.sum(alpha * g_nodes, dim=1)
+        logit = self.shallow_classifier(torch.cat([c_vec, agg_evi], dim=-1))
+        loss = self.loss_fct(logit, inputs["label"])
+        return loss, logit
+
 model = {
     "sent":SentenceClassifier,
     "cat":ConcatClassifier,
+    "gear":GEARClassifier,
 }[args.model_cls]().cuda()
 optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, betas=(0.5, 0.999))
 best = -1

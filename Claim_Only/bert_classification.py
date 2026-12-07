@@ -12,7 +12,8 @@ from datetime import datetime
 from sklearn.utils import shuffle
 from sklearn.metrics import accuracy_score
 import transformers
-from transformers import AdamW, AutoTokenizer, AutoModelForSequenceClassification
+from torch.optim import AdamW
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from tqdm import tqdm
 import warnings
 import time
@@ -157,7 +158,10 @@ def main(args):
     logger.setLevel(logging.INFO)
     datefmt = '%Y-%m-%d %H:%M:%S'
     format = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s", datefmt)
-    file_handler = logging.FileHandler(os.path.join(directory, model_name+'_'+str(file_name.strftime(datefmt)).replace(':','.')+'.log'))
+    safe_model_name = os.path.basename(model_name.rstrip("/\\"))
+    log_path = os.path.join(directory, safe_model_name + '_' + str(file_name.strftime(datefmt)).replace(':', '.') + '.log')
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    file_handler = logging.FileHandler(log_path)
     file_handler.setFormatter(format)
     logger.addHandler(file_handler)
 

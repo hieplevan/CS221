@@ -1,6 +1,7 @@
 import torch
 from torch import nn
-from transformers import AutoModelForSequenceClassification, AdamW
+from torch.optim import AdamW
+from transformers import AutoModelForSequenceClassification
 from transformers import BertTokenizerFast
 from sklearn.metrics import accuracy_score
 from tqdm import tqdm

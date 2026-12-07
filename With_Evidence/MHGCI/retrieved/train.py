@@ -10,7 +10,8 @@ from datetime import datetime
 from sklearn.metrics import precision_score, recall_score, f1_score
 from tqdm import tqdm
 from transformers import BertTokenizer, BertModel,AutoConfig,AutoModel
-from transformers.optimization import AdamW, get_linear_schedule_with_warmup
+from torch.optim import AdamW
+from transformers import get_linear_schedule_with_warmup
 import torch.nn.functional as F
 from functools import reduce
 from data import FactKG_Retrieve

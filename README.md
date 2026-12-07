@@ -57,17 +57,20 @@ python -m venv .venv
 # source .venv/bin/activate
 ```
 
-### 2.2. Cài đặt các gói thư viện cốt lõi
-```bash
-pip install --upgrade pip
-pip install torch transformers datasets scikit-learn pandas numpy tqdm wandb termcolor opt_einsum pyyaml nltk spacy
-```
-Hoặc cài theo từng thư mục con khi chạy từng phương pháp:
-```bash
-pip install -r With_Evidence/FactKG/requirements.txt
-pip install -r With_Evidence/MHGCI/requirements.txt
-pip install -r With_Evidence/Fact_or_Fiction/requirements.txt
-```
+### 2.2. Cài đặt thư viện (khuyên dùng 2 môi trường riêng để tránh xung đột phiên bản)
+
+1. **Môi trường 1 (`env_factkg` — dùng cho `Claim_Only`, `FactKG`, `MHGCI`):**
+   ```bash
+   pip install --upgrade pip
+   pip install torch transformers==4.29.2 pytorch-lightning==1.8.6 sentencepiece protobuf pandas==2.0.2 scikit-learn numpy tqdm wandb termcolor opt_einsum pyyaml
+   ```
+   *(Lưu ý: `pytorch-lightning==1.8.6` là bắt buộc cho `relation_predict/main.py`, còn `sentencepiece` và `protobuf` bắt buộc cho `DeBERTa-v3-base` và `Flan-T5`.)*
+
+2. **Môi trường 2 (`env_fof` — dùng cho `Fact_or_Fiction`):**
+   ```bash
+   pip install --upgrade pip
+   pip install -r With_Evidence/Fact_or_Fiction/requirements.txt
+   ```
 
 ### 2.3. Chế độ chạy Offline (nếu máy chủ không có Internet)
 Nếu chạy trên server nội bộ không kết nối mạng:
@@ -170,21 +173,26 @@ python flan_xl_zeroshot.py \
 cd With_Evidence/FactKG
 ```
 
-#### Bước A: Huấn luyện 2 bộ Retriever tách rời
-1. Kiểm tra và chỉnh đường dẫn dữ liệu (`factkg_*.pickle`, `relations_for_final.pickle`) trong các file YAML tại `with_evidence/retrieve/config/`:
+#### Bước A: Tiền xử lý & huấn luyện 2 bộ Retriever tách rời
+1. **Tiền xử lý dữ liệu Retriever** (tạo `total_data.pkl`, `train.json`, `dev.json`, `test.json`):
+   ```bash
+   cd with_evidence/retrieve/data
+   python data_preprocess.py
+   ```
+2. Kiểm tra và chỉnh đường dẫn dữ liệu trong các file YAML tại `with_evidence/retrieve/model/config/`:
    - `relation_predict_top3.yaml`
    - `hop_predict.yaml`
-2. **Train & Eval Relation Predictor (dự đoán top-3 quan hệ):**
+3. **Train & Eval Relation Predictor (dự đoán top-3 quan hệ):**
    ```bash
-   cd with_evidence/retrieve/model/relation_predict
-   python main.py --mode train --config ../../config/relation_predict_top3.yaml
-   python main.py --mode eval --config ../../config/relation_predict_top3.yaml --model_path <duong_dan_checkpoint_relation>
+   cd ../model/relation_predict
+   python main.py --mode train --config ../config/relation_predict_top3.yaml
+   python main.py --mode eval --config ../config/relation_predict_top3.yaml --model_path <duong_dan_checkpoint_relation>
    ```
-3. **Train & Eval Hop Predictor (dự đoán độ dài 1/2/3-hop):**
+4. **Train & Eval Hop Predictor (dự đoán độ dài 1/2/3-hop):**
    ```bash
    cd ../hop_predict
-   python main.py --mode train --config ../../config/hop_predict.yaml
-   python main.py --mode eval --config ../../config/hop_predict.yaml --model_path <duong_dan_checkpoint_hop>
+   python main.py --mode train --config ../config/hop_predict.yaml
+   python main.py --mode eval --config ../config/hop_predict.yaml --model_path ./model.pth
    ```
 
 #### Bước B: Huấn luyện & đánh giá Classifier (`BERT` và `GEAR`)
@@ -273,9 +281,9 @@ Mặc định `constants.py` đọc dữ liệu theo cấu trúc sau (bạn có 
 - `data/dbpedia/dbpedia_2015_undirected_light.pickle`
 
 #### Bước B: Trích xuất đồ thị con bằng luật logic (Single-Step)
-Phương pháp này **không cần huấn luyện Retriever**, chỉ chạy script truy xuất trực tiếp lân cận quanh các thực thể:
+Phương pháp này **không cần huấn luyện Retriever**, chạy lệnh sau với cờ `--fill_if_empty` để tạo đủ các file `subgraphs_direct_filled_*.pkl`:
 ```bash
-python retrieve_subgraphs.py
+python retrieve_subgraphs.py --dataset_type all --method direct --fill_if_empty
 ```
 Kết quả đồ thị con được lưu tự động vào `data/subgraphs/`.
 

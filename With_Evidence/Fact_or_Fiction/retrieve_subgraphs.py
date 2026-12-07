@@ -215,7 +215,7 @@ if __name__ == "__main__":
     if args.dataset_type == "all":
         dataset_types = ["train", "val", "test"]
     else:
-        datasety_types = [args.dataset_type]
+        dataset_types = [args.dataset_type]
 
     kg_path = Path(DATA_PATH) / DBPEDIA_FOLDER / DBPEDIA_LIGHT_FILENAME
     logger.info("Loading knowledge graph...")
