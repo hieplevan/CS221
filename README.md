@@ -44,31 +44,33 @@ CS221/
 
 ## 2. Bước 1 — Chuẩn bị môi trường & cài đặt thư viện
 
-### 2.1. Clone repository & tạo môi trường Python
-Khuyên dùng **Python 3.10+** và GPU có ít nhất **16–24 GB VRAM** (ví dụ RTX 3090, RTX 4090, RTX 6000):
+### 2.1. Clone repository & chuẩn bị 2 môi trường Python riêng biệt
+Khuyên dùng **Python 3.10** (hỗ trợ 3.9–3.11, **không dùng 3.12+** để tránh lỗi tương thích `torch==2.0.1` và `numpy==1.25.2`) cùng GPU có ít nhất **16–24 GB VRAM** (ví dụ RTX 3090, RTX 4090, RTX 6000):
 
 ```bash
 git clone https://github.com/hieplevan/CS221.git
 cd CS221
-
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# Linux / macOS:
-# source .venv/bin/activate
 ```
 
-### 2.2. Cài đặt thư viện (khuyên dùng 2 môi trường riêng để tránh xung đột phiên bản)
+### 2.2. Tạo và cài đặt thư viện cho từng môi trường (tránh xung đột phiên bản)
 
 1. **Môi trường 1 (`env_factkg` — dùng cho `Claim_Only`, `FactKG`, `MHGCI`):**
    ```bash
-   pip install --upgrade pip
-   pip install torch transformers==4.29.2 datasets pytorch-lightning==1.8.6 sentencepiece protobuf pandas==2.0.2 scikit-learn numpy tqdm wandb termcolor opt_einsum pyyaml
-   ```
-   *(Lưu ý: `pytorch-lightning==1.8.6` là bắt buộc cho `relation_predict/main.py`, còn `sentencepiece` và `protobuf` bắt buộc cho `DeBERTa-v3-base` và `Flan-T5`.)*
+   python -m venv env_factkg
+   # Windows PowerShell: env_factkg\Scripts\Activate.ps1
+   # Linux / macOS:      source env_factkg/bin/activate
 
-2. **Môi trường 2 (`env_fof` — dùng cho `Fact_or_Fiction`):**
+   pip install --upgrade pip
+   pip install "torch>=2.0,<2.6" "numpy<2" transformers==4.29.2 datasets pytorch-lightning==1.8.6 sentencepiece protobuf pandas==2.0.2 scikit-learn tqdm wandb termcolor opt_einsum pyyaml
+   ```
+   *(Lưu ý: ghim `"torch>=2.0,<2.6"` và `"numpy<2"` để tránh xung đột `pandas==2.0.2` / `transformers==4.29.2` và lỗi `weights_only=True` của PyTorch 2.6+; `pytorch-lightning==1.8.6` bắt buộc cho `relation_predict/main.py`; `sentencepiece` và `protobuf` bắt buộc cho `DeBERTa-v3-base` và `Flan-T5`.)*
+
+2. **Môi trường 2 (`env_fof` — dùng riêng cho `Fact_or_Fiction`):**
    ```bash
+   python -m venv env_fof
+   # Windows PowerShell: env_fof\Scripts\Activate.ps1
+   # Linux / macOS:      source env_fof/bin/activate
+
    pip install --upgrade pip
    pip install -r With_Evidence/Fact_or_Fiction/requirements.txt
    ```
@@ -106,6 +108,8 @@ Các file cần có sau khi tải:
 ---
 
 ## 4. Bước 3 — Chạy nhóm `Claim_Only` (`Claim_Only/`)
+
+> **Lưu ý chung:** Mỗi mục **4**, **5.1**, **5.2**, **5.3** đều mặc định bắt đầu từ thư mục gốc `CS221/` (kích hoạt `env_factkg` cho mục 4, 5.1, 5.2 và `env_fof` cho mục 5.3). Sau khi xong mỗi mục, quay lại `CS221/` trước khi chạy mục tiếp theo.
 
 Di chuyển vào thư mục `Claim_Only/`:
 ```bash
@@ -172,6 +176,8 @@ python flan_xl_zeroshot.py \
 
 ## 5. Bước 4 — Chạy nhóm `With_Evidence` (`With_Evidence/`)
 
+> **Lưu ý:** Đảm bảo bạn đang đứng tại thư mục gốc `CS221/` trước khi bắt đầu từng mục `5.1`, `5.2`, hoặc `5.3`.
+
 ### 5.1. Phương pháp 1: FactKG (`With_Evidence/FactKG/`)
 
 ```bash
@@ -183,7 +189,7 @@ cd With_Evidence/FactKG
    ```bash
    cd with_evidence/retrieve/data
    python data_preprocess.py \
-     --data_directory_path ../../../../data_factkg \
+     --data_directory_path ../../../../../data_factkg \
      --output_directory_path ../model
    ```
 2. Đặt `relations_for_final.pickle` vào `with_evidence/retrieve/model/relation_predict/` (hoặc chỉnh đường dẫn `relation_path` / `data_path` trong `with_evidence/retrieve/model/config/relation_predict_top3.yaml` và `hop_predict.yaml`).
@@ -191,7 +197,8 @@ cd With_Evidence/FactKG
    ```bash
    cd ../model/relation_predict
    python main.py --mode train --config ../config/relation_predict_top3.yaml
-   python main.py --mode eval --config ../config/relation_predict_top3.yaml --model_path <duong_dan_checkpoint_relation>
+   # Checkpoint sau khi train nằm tại ./lightning_logs/version_0/checkpoints/*.ckpt
+   python main.py --mode eval --config ../config/relation_predict_top3.yaml --model_path ./lightning_logs/version_0/checkpoints/<ten_file_ckpt>
    ```
 4. **Train & Eval Hop Predictor (dự đoán độ dài 1/2/3-hop):**
    ```bash
@@ -232,6 +239,10 @@ cd With_Evidence/MHGCI
 ```
 
 #### Bước A: Đặt dữ liệu đúng vị trí
+Tạo thư mục `data/factkg/` (chưa có sẵn trên GitHub) và chép dữ liệu vào đúng vị trí:
+```bash
+mkdir -p data/factkg
+```
 - Đặt `factkg_train.pickle`, `factkg_dev.pickle`, `factkg_test.pickle` vào `With_Evidence/MHGCI/data/factkg/`
 - Đặt `dbpedia_2015_undirected_light.pickle` và `relations_for_final.pickle` vào `With_Evidence/MHGCI/data/`
 
@@ -281,9 +292,12 @@ cd With_Evidence/Fact_or_Fiction
 ```
 
 #### Bước A: Đặt dữ liệu đúng theo `constants.py`
-Mặc định `constants.py` đọc dữ liệu theo cấu trúc sau (bạn có thể copy/symlink hoặc sửa `DATA_PATH` trong `constants.py`):
-- `data/factkg/factkg_train.pickle`, `data/factkg/factkg_dev.pickle`, `data/factkg/factkg_test.pickle`
-- `data/dbpedia/dbpedia_2015_undirected_light.pickle`
+Tạo sẵn 2 thư mục dữ liệu (bạn có thể copy/symlink hoặc sửa `DATA_PATH` trong `constants.py`):
+```bash
+mkdir -p data/factkg data/dbpedia
+```
+- Đặt `factkg_train.pickle`, `factkg_dev.pickle`, `factkg_test.pickle` vào `data/factkg/`
+- Đặt `dbpedia_2015_undirected_light.pickle` vào `data/dbpedia/`
 
 #### Bước B: Trích xuất đồ thị con bằng luật logic (Single-Step)
 Phương pháp này **không cần huấn luyện Retriever**, chạy lệnh sau với cờ `--fill_if_empty` để tạo đủ các file `subgraphs_direct_filled_*.pkl`:
