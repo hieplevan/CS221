@@ -1,5 +1,7 @@
 # FactKG: Hướng Dẫn Thực Nghiệm factKG: Fact Verification via Reasoning on Knowledge Graphs
 
+> **Repository:** Tài liệu hướng dẫn cài đặt và tái lập thực nghiệm cho mã nguồn tại [https://github.com/hieplevan/CS221.git](https://github.com/hieplevan/CS221.git)
+
 Tài liệu này hướng dẫn **từng bước một** để cài đặt môi trường, chuẩn bị dữ liệu và chạy lại toàn bộ các thực nghiệm kiểm chứng câu nhận định (*Fact Verification*) trên bộ dữ liệu **FactKG** (DBpedia 2015), bao gồm hai nhánh chính:
 1. **`Claim_Only/`**: Đánh giá thuần văn bản (`BlueBERT`, `BERT`, `Flan-T5`, `DeBERTa-v3-base`).
 2. **`With_Evidence/`**: Đánh giá có truy xuất bằng chứng từ DBpedia Knowledge Graph (`FactKG`, `MHGCI`, `Fact-or-Fiction`).
