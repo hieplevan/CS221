@@ -309,5 +309,51 @@ python run_stuff.py fact_or_fiction_bert \
 | *Claim Only* | DeBERTa-v3-base | 79.11% | 69.41% | 74.96% | 77.17% |
 | *With Evidence* | FactKG (BERT) | 80.96% | 79.70% | 85.30% | 80.18% |
 | *With Evidence* | FactKG (GEAR) | 78.35% | 78.10% | 86.67% | 78.09% |
-| *With Evidence* | **MHGCI (BERT)** | **85.74%** | **81.40%** | **86.91%** | **84.79%** |
+| *With Evidence* | MHGCI (BERT) | 85.74% | **81.40%** | 86.91% | 84.79% |
 | *With Evidence* | MHGCI (GEAR) | 84.70% | 78.68% | 85.97% | 81.72% |
+| *With Evidence* | **Fact-or-Fiction** | **94.23%** | 80.65% | **93.58%** | **91.80%** |
+
+---
+
+### 6.3. So sánh với bài báo gốc FactKG (Paper vs. Thực nghiệm tái lập)
+
+#### Bảng A — So sánh trên `factkg_test` (`Claim-Only` & `With Evidence`)
+
+| Nhóm | Mô hình | Nguồn | Total | 1-hop | Multi-hop | Conjunction | Existence | Negation |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| *Claim-Only* | **BlueBERT** | Paper | 59.93% | 60.03% | 57.79% | 60.15% | 59.89% | 58.90% |
+| *Claim-Only* | **BlueBERT** | Reproduce | 58.50% | 59.93% | 54.64% | 60.31% | 55.98% | 59.36% |
+| *Claim-Only* | **BERT** | Paper | 65.20% | 69.64% | 70.06% | 63.31% | 61.84% | 63.62% |
+| *Claim-Only* | **BERT** | Reproduce | 63.05% | 64.99% | 60.25% | 61.94% | 65.17% | 65.37% |
+| *Claim-Only* | **Flan-T5** | Paper | 62.70% | 62.17% | 60.67% | 69.66% | 55.29% | 55.02% |
+| *Claim-Only* | **Flan-T5** | Reproduce | 63.23% | 68.29% | 63.13% | 66.34% | 55.06% | 54.19% |
+| *With Evidence* | **FactKG** | Paper | 77.65% | 83.23% | 68.84% | 77.68% | 81.61% | 79.41% |
+| *With Evidence* | **FactKG** | Reproduce | 81.34% | 83.18% | 69.58% | 86.05% | 84.83% | 82.11% |
+| *With Evidence* | **MHGCI** | Paper | 84.41% | 84.12% | 72.09% | 87.88% | 98.16% | 85.20% |
+| *With Evidence* | **MHGCI** | Reproduce | 83.65% | 82.92% | 73.11% | 87.94% | **98.16%** | 80.11% |
+| *With Evidence* | **Fact-or-Fiction** | Paper | 93.49% | 97.40% | 80.32% | **97.51%** | 97.31% | 92.54% |
+| *With Evidence* | **Fact-or-Fiction** | Reproduce | **93.61%** | **97.47%** | **80.61%** | 97.12% | **98.00%** | **95.28%** |
+
+#### Bảng B — So sánh Style Generalization (`W → W`, `W → C`, `C → C`, `C → W`)
+
+| Input Type | Model | Nguồn | W → W | W → C | C → C | C → W |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| *Claim Only* | BlueBERT | Paper | 64.76% | 56.28% | 58.77% | 63.92% |
+| *Claim Only* | BlueBERT | Reproduce | 61.72% | 53.92% | 54.97% | 61.29% |
+| *Claim Only* | BERT | Paper | 71.75% | 63.85% | 68.10% | 69.43% |
+| *Claim Only* | BERT | Reproduce | 75.51% | 62.58% | 67.75% | 67.60% |
+| *With Evidence* | **FactKG** | Paper | **81.00%** | 75.43% | 80.81% | 78.80% |
+| *With Evidence* | **FactKG** | Reproduce | 80.96% | **79.70%** | **85.30%** | **80.18%** |
+
+#### Giải thích sự chênh lệch giữa Paper và Thực nghiệm tái lập
+
+1. **Tác giả đã chỉnh sửa lỗi dữ liệu sau khi công bố bài báo:**
+   Trong `README` chính thức của repository [`jiho283/FactKG`](https://github.com/jiho283/FactKG), tác giả lưu ý rõ:
+   > *"By correcting some errors in the dataset, the baseline performance may differ from the paper."*
+   *(Tạm dịch: Do đã chỉnh sửa một số lỗi trong bộ dữ liệu phát hành, hiệu năng của các mô hình cơ sở có thể khác so với số liệu trong bài báo.)*
+   Do đó, bản dữ liệu public hiện tại đã được làm sạch/sửa nhãn và bằng chứng so với bản dùng để in bảng trong paper ACL 2023.
+
+2. **Đối chiếu nhánh `With Evidence` (`FactKG`, `MHGCI`, `Fact-or-Fiction`) giữa Paper và Reproduce:**
+   - Với **FactKG**: bản **Reproduce** (nhánh BERT của repo) đạt **`81.34%`** trên `factkg_test` (cao hơn `77.65%` trong **Paper** trên bản dữ liệu cũ) và giữ ổn định trên *Style Generalization* (`80.96% / 79.70% / 85.30% / 80.18%`), phần lớn nhờ bản dữ liệu đã sửa lỗi của tác giả và khác biệt ngẫu nhiên khi duyệt đường đi DBpedia (`KG.walk`).
+   - Với **MHGCI**: bản **Reproduce** (nhánh BERT mặc định trong repo) đạt **`83.65%`**, bám rất sát **`84.41%`** trong **Paper** — đặc biệt nhánh *Existence* khớp tuyệt đối **`98.16%`**, *Conjunction* đạt **`87.94%`** vs. `87.88%`, và *Multi-hop* đạt **`73.11%`** vs. `72.09%`; độ chênh nhẹ `0.76%` ở *Total* chủ yếu nằm ở *Negation* (`80.11%` vs. `85.20%`) và *1-hop* (`82.92%` vs. `84.12%`).
+   - Với **Fact-or-Fiction**: bản **Reproduce** đạt **`93.61%`**, gần như trùng khớp với **`93.49%`** trong **Paper** (chênh chỉ `+0.12%`), với các nhánh `1-hop` (`97.47%` vs. `97.40%`), `Multi-hop` (`80.61%` vs. `80.32%`), `Conjunction` (`97.12%` vs. `97.51%`) và `Existence` (`98.00%` vs. `97.31%`) đều bám sát trong biên độ <0.7%.
